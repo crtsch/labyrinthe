@@ -1,3 +1,5 @@
+# %%
+
 # IMPORTS
 
 import random
@@ -22,8 +24,6 @@ def init_lab(n):
 
     for i in range(n):
         for j in range(n):
-            if i == 0 or j == 0 or i == n - 1 or j == n - 1:
-                lab[i][j] = 1
             if i % 2 == 0 or j % 2 == 0:
                 lab[i][j] = 1
             else:
