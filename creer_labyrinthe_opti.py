@@ -63,7 +63,6 @@ def union(a, b, parent, taille):
 
 def init_lab(n):
     lab = np.zeros((n, n))
-    nb = 0
     N = ((n-1) // 2) ** 2
     murs_cassables = []
     parent = [i for i in range(N)]
@@ -75,7 +74,6 @@ def init_lab(n):
                 lab[i][j] = 1
             else:
                 lab[i][j] = 2
-                nb += 1
             if i > 0 and j > 0 and i < n-1 and j < n-1 and i % 2 != j % 2:
                 if i % 2 == 0:
                     murs_cassables.append((i, j, 'ver'))
@@ -85,7 +83,7 @@ def init_lab(n):
     lab[1][0] = 2
     lab[n-2][n-1] = 2
 
-    return lab, murs_cassables, nb, parent, taille
+    return lab, murs_cassables, N, parent, taille
 
 
 def generer_lab(n, lab, murs_cassables, nb_composantes, parent, taille, gif=False):
