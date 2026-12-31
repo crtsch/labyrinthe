@@ -44,10 +44,10 @@ def find(a, parent):
 def union(a, b, parent, taille):
     parent_a = find(a, parent)
     parent_b = find(b, parent)
-    
+
     if parent_a == parent_b:
         return False
-    
+
     grand = parent_a
     petit = parent_b
 
@@ -57,7 +57,7 @@ def union(a, b, parent, taille):
 
     parent[petit] = grand
     taille[grand] = taille[grand] + taille[petit]
-    
+
     return True
 
 
@@ -81,19 +81,26 @@ def init_lab(n):
                     murs_cassables.append((i, j, 'ver'))
                 else:
                     murs_cassables.append((i, j, 'hor'))
+
+    lab[1][0] = 2
+    lab[n-2][n-1] = 2
+
     return lab, murs_cassables, nb, parent, taille
 
 
-def generer_lab(n, lab, murs_cassables, nb_composantes, parent, taille):
+def generer_lab(n, lab, murs_cassables, nb_composantes, parent, taille, gif=False):
     c1 = 0
     c2 = 0
 
+    if gif:
+        etapes = [lab.copy()]
+
     melange(murs_cassables)
-    
+
     while nb_composantes > 1 and len(murs_cassables) > 0:
 
         x, y, dir = murs_cassables.pop()
-        
+
         if dir == 'hor':
             c1 = id_case(x, y-1, n)
             c2 = id_case(x, y+1, n)
@@ -104,44 +111,23 @@ def generer_lab(n, lab, murs_cassables, nb_composantes, parent, taille):
         if union(c1, c2, parent, taille):
             lab[x][y] = 2
             nb_composantes -= 1
+            if gif:
+                etapes.append(lab.copy())
 
-    lab[1][0] = 2
-    lab[n-2][n-1] = 2
+    if gif:
+        etapes.append(lab.copy())
+    if gif:
+        return etapes
+    return None
 
 
 # ANIMATION
-
-def generer_lab_gif(n, lab, murs_cassables, nb_composantes, parent, taille):
-    etapes = [lab.copy()]
-    melange(murs_cassables)
-
-    while nb_composantes > 1 and len(murs_cassables) > 0:
-        x, y, dir = murs_cassables.pop()
-
-        if dir == 'hor':
-            c1 = id_case(x, y - 1, n)
-            c2 = id_case(x, y + 1, n)
-        else:
-            c1 = id_case(x - 1, y, n)
-            c2 = id_case(x + 1, y, n)
-
-        if union(c1, c2, parent, taille):
-            lab[x][y] = 2
-            nb_composantes -= 1
-            etapes.append(lab.copy())
-
-    lab[1][0] = 2
-    lab[n - 2][n - 1] = 2
-    etapes.append(lab.copy())
-
-    return etapes
-
 
 def exporter_gif(etapes, nom_fichier="labyrinthe.gif", fps=20):
     fig, ax = plt.subplots()
     ax.axis("off")
 
-    etapes.extend([lab.copy()] * 39)
+    etapes.extend([etapes[-1].copy()] * 39)
 
     im = ax.matshow(etapes[0], cmap=mpl.colormaps["inferno"], vmin=1, vmax=2)
 
@@ -167,9 +153,9 @@ if __name__ == "__main__":
 
     lab, murs_cassables, nb_composantes, parent, taille = init_lab(n)
 
-    etapes = generer_lab_gif(n, lab, murs_cassables, nb_composantes, parent, taille)
+    etapes = generer_lab(n, lab, murs_cassables, nb_composantes, parent, taille, gif=True)
 
-    exporter_gif(etapes, "labyrinthe.gif", fps=30)
+    exporter_gif(etapes, fps=30)
 
     plt.matshow(lab, cmap=mpl.colormaps["inferno"])
     plt.show()
